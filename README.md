@@ -12,14 +12,18 @@ Soporte IT conecta a técnicos que ofrecen servicios de reparación y soporte (h
 
 ---
 
-## 2. Tipos de usuarios y funciones
+## 2. Usuarios y funciones
 
 | Usuario | Qué puede hacer |
 |---|---|
-| Cliente | Ver los servicios, filtrarlos por categoría y solicitar uno. |
-| Prestador | Publicar un servicio, editarlo y borrarlo. |
+| Sin sesión | Ver los servicios, filtrarlos por categoría, registrarse e iniciar sesión. |
+| Con sesión | Publicar servicios, editar y borrar los suyos, solicitar los de otros y ver sus solicitudes. |
 
-Los dos pueden ver el listado de solicitudes. No existe inicio de sesión: quien publica o solicita elige su usuario en el formulario.
+No hay roles fijos: cualquier usuario registrado puede publicar y solicitar. En cada solicitud, quien publicó el servicio es el **prestador** y quien lo pidió es el **cliente**.
+
+- El prestador acepta o rechaza las solicitudes que recibe.
+- El cliente cancela las solicitudes que hizo.
+- Nadie puede solicitar su propio servicio.
 
 ---
 
@@ -37,8 +41,16 @@ Los dos pueden ver el listado de solicitudes. No existe inicio de sesión: quien
 | Formulario para solicitar | `GET /contrataciones/agregar/{id}` |
 | Guardar la solicitud | `POST /contrataciones/creando` |
 | Listado de solicitudes | `GET /contrataciones/todas` |
+| Aceptar, rechazar o cancelar | `POST /contrataciones/cambiando` |
+| Formulario de registro | `GET /usuarios/registro` |
+| Guardar el usuario | `POST /usuarios/registrando` |
+| Formulario de inicio de sesión | `GET /usuarios/login` |
+| Iniciar sesión | `POST /usuarios/iniciando` |
+| Cerrar sesión | `GET /usuarios/salir` |
 
-Toda solicitud nueva queda en estado **pendiente**. Si se borra un servicio, también se borran sus solicitudes.
+Toda solicitud nueva queda en estado **pendiente**. Después puede pasar a **aceptada**, **rechazada** o **cancelada**. Si se borra un servicio, también se borran sus solicitudes.
+
+Al registrarse, la contraseña (mínimo 6 caracteres) se guarda encriptada y el email no se puede repetir. Al iniciar sesión, el sistema guarda quién es el usuario en la sesión, y con eso decide qué botones mostrar y qué acciones permitir.
 
 ---
 
@@ -49,8 +61,8 @@ Toda solicitud nueva queda en estado **pendiente**. Si se borra un servicio, tam
 |---|---|---|
 | `_id` | entero | clave primaria |
 | `_nombre` | texto | |
-| `_email` | texto | opcional |
-| `_rol` | texto | `prestador` o `cliente` |
+| `_email` | texto | no se repite |
+| `_clave` | texto | contraseña encriptada |
 
 **TCategorias**
 | Columna | Tipo | Detalle |
@@ -63,7 +75,7 @@ Toda solicitud nueva queda en estado **pendiente**. Si se borra un servicio, tam
 | Columna | Tipo | Detalle |
 |---|---|---|
 | `_id` | entero | clave primaria |
-| `_idPrestador` | entero | clave foránea a `TUsuarios` |
+| `_idPrestador` | entero | clave foránea a `TUsuarios` (quien lo publicó) |
 | `_idCategoria` | entero | clave foránea a `TCategorias` |
 | `_titulo` | texto | |
 | `_descripcion` | texto | opcional |
@@ -74,15 +86,15 @@ Toda solicitud nueva queda en estado **pendiente**. Si se borra un servicio, tam
 |---|---|---|
 | `_id` | entero | clave primaria |
 | `_idServicio` | entero | clave foránea a `TServicios` |
-| `_idCliente` | entero | clave foránea a `TUsuarios` |
-| `_estado` | texto | por defecto `pendiente` |
+| `_idCliente` | entero | clave foránea a `TUsuarios` (quien lo pidió) |
+| `_estado` | texto | `pendiente`, `aceptada`, `rechazada` o `cancelada` |
 | `_mensaje` | texto | opcional |
 
 **Relaciones**
-- Un prestador publica muchos servicios.
+- Un usuario publica muchos servicios.
 - Una categoría tiene muchos servicios.
 - Un servicio tiene muchas solicitudes.
-- Un cliente hace muchas solicitudes.
+- Un usuario hace muchas solicitudes.
 
 ---
 
@@ -105,10 +117,10 @@ Usamos **SQLite** porque guarda todo en un solo archivo (`database/database.sqli
 
 ```
 app/Models/                 TUsuarios, TCategorias, TServicios, TContrataciones
-app/Http/Controllers/       TServiciosController, TContratacionesController
+app/Http/Controllers/       TUsuariosController, TServiciosController, TContratacionesController
 database/migrations/        una migración por tabla
 routes/web.php              todas las rutas
-resources/views/            vistas de servicios y de solicitudes
+resources/views/            vistas de usuarios, servicios y solicitudes
 resources/views/layouts/    sitio.blade.php (header y footer)
 public/css/estilos.css      estilos del sitio
 ```
@@ -130,31 +142,25 @@ public/css/estilos.css      estilos del sitio
    ```
    php artisan migrate
    ```
-4. Cargar los datos de ejemplo (más abajo).
+4. Cargar las categorías (más abajo).
 5. Prender el servidor:
    ```
    php artisan serve
    ```
 6. Abrir `http://localhost:8000`.
+7. Registrarse desde la página (menú **Registrarse**) e iniciar sesión.
 
-**Datos de ejemplo**
+**Categorías**
 
 Se cargan con el gestor SQLite usado en clase, abriendo `database/database.sqlite`:
 
 ```sql
-INSERT INTO TUsuarios (_nombre, _email, _rol) VALUES ('Franco Amadio', 'franco@ejemplo.com', 'prestador');
-INSERT INTO TUsuarios (_nombre, _email, _rol) VALUES ('Florencia Almirón', 'florencia@ejemplo.com', 'prestador');
-INSERT INTO TUsuarios (_nombre, _email, _rol) VALUES ('Candela Francisconi', 'candela@ejemplo.com', 'cliente');
-
 INSERT INTO TCategorias (_nombre, _descripcion) VALUES ('Hardware', 'Reparación y mantenimiento de equipos');
 INSERT INTO TCategorias (_nombre, _descripcion) VALUES ('Software', 'Instalación y configuración de programas');
 INSERT INTO TCategorias (_nombre, _descripcion) VALUES ('Redes', 'Internet, WiFi y cableado');
-
-INSERT INTO TServicios (_idPrestador, _idCategoria, _titulo, _descripcion, _precio) VALUES (1, 1, 'Cambio de pantalla de notebook', 'Reemplazo de pantalla dañada o rota', 45000);
-INSERT INTO TServicios (_idPrestador, _idCategoria, _titulo, _descripcion, _precio) VALUES (2, 2, 'Formateo e instalación de Windows', 'Respaldo de archivos, instalación y programas básicos', 15000);
-INSERT INTO TServicios (_idPrestador, _idCategoria, _titulo, _descripcion, _precio) VALUES (1, 1, 'Limpieza y cambio de pasta térmica', 'Limpieza interna de PC o notebook', 12000);
-INSERT INTO TServicios (_idPrestador, _idCategoria, _titulo, _descripcion, _precio) VALUES (2, 3, 'Configuración de router y WiFi', 'Instalación y configuración de la red del hogar', 10000);
 ```
+
+Los usuarios y los servicios se crean desde la propia página.
 
 ---
 
@@ -162,9 +168,6 @@ INSERT INTO TServicios (_idPrestador, _idCategoria, _titulo, _descripcion, _prec
 
 Cosas que podríamos agregar a la web, pero que no incluimos para enfocarnos en lo que pide la consigna:
 
-- Registro e inicio de sesión, con roles de cliente y prestador.
-- Que cada prestador edite y borre solamente sus propios servicios.
-- Crear usuarios nuevos desde la página.
-- Que el prestador acepte o rechace las solicitudes.
-- Un panel para que el prestador vea las solicitudes que recibió y el cliente el estado de las suyas.
+- Recuperar la contraseña si se olvida.
+- Un administrador que gestione categorías y usuarios.
 - Reseñas y mensajes entre cliente y prestador.
