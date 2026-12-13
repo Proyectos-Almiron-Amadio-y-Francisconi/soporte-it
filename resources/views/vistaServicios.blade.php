@@ -46,10 +46,8 @@
                 <span class="precio">${{ number_format($servicio->_precio, 0, ",", ".") }}</span>
 
                 <div class="acciones">
-                    <a class="boton" href="/contrataciones/agregar/{{ $servicio->_id }}">Solicitar</a>
-
-                    {{-- Editar y borrar solo los ve quien publicó el servicio --}}
                     @if (session("idUsuario") == $servicio->_idPrestador)
+                        {{-- Si el servicio es mío, puedo editarlo y borrarlo --}}
                         <a class="boton boton-gris" href="/servicios/editar/{{ $servicio->_id }}">Editar</a>
 
                         {{-- El borrado va por POST, con una pregunta antes de borrar --}}
@@ -57,6 +55,9 @@
                             @csrf
                             <button class="boton boton-rojo" type="submit" onclick="return confirm('¿Borrar este servicio?')">Borrar</button>
                         </form>
+                    @else
+                        {{-- Si es de otro, solo puedo solicitarlo --}}
+                        <a class="boton" href="/contrataciones/agregar/{{ $servicio->_id }}">Solicitar</a>
                     @endif
                 </div>
             </div>
