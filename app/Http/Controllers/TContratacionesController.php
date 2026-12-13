@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class TContratacionesController extends Controller
 {
-    // Muestra todas las solicitudes
+    // Muestra las solicitudes que hice yo y las que me hicieron a mí
     public function fnVerTodas()
     {
         // Para ver las solicitudes hay que haber iniciado sesión
@@ -18,14 +18,24 @@ class TContratacionesController extends Controller
         }
 
         $contrataciones = TContrataciones::all();
+        $lista = [];
 
-        // A cada solicitud le agrego el título del servicio y el nombre del cliente
         foreach ($contrataciones as $contratacion) {
-            $contratacion->servicio = TServicios::find($contratacion->_idServicio)->_titulo;
+            $servicio = TServicios::find($contratacion->_idServicio);
+
+            // A cada solicitud le agrego los datos que necesita la vista
+            $contratacion->servicio = $servicio->_titulo;
+            $contratacion->idPrestador = $servicio->_idPrestador;
+            $contratacion->prestador = TUsuarios::find($servicio->_idPrestador)->_nombre;
             $contratacion->cliente = TUsuarios::find($contratacion->_idCliente)->_nombre;
+
+            // Me quedo solo con las que hice yo o las que me pidieron a mí
+            if ($contratacion->_idCliente == session("idUsuario") || $contratacion->idPrestador == session("idUsuario")) {
+                $lista[] = $contratacion;
+            }
         }
 
-        return view("vistaContrataciones", ["lista" => $contrataciones]);
+        return view("vistaContrataciones", ["lista" => $lista]);
     }
 
     // Muestra el formulario para solicitar un servicio
@@ -75,5 +85,52 @@ class TContratacionesController extends Controller
         ]);
 
         return redirect("/contrataciones/todas")->with("mensaje", "Solicitud enviada");
+    }
+
+    // Cambia el estado de una solicitud: aceptar, rechazar o cancelar
+    public function fnCambiarEstado(Request $request)
+    {
+        if (!session("idUsuario")) {
+            return redirect("/usuarios/login")->with("mensaje", "Iniciá sesión para cambiar una solicitud");
+        }
+
+        $request->validate([
+            "nmId" => "required",
+            "nmEstado" => "required"
+        ]);
+
+        $form = (object)$request->all();
+
+        $contratacion = TContrataciones::find($form->nmId);
+        $servicio = TServicios::find($contratacion->_idServicio);
+
+        // Solo se puede cambiar una solicitud que está pendiente
+        if ($contratacion->_estado != "pendiente") {
+            return redirect("/contrataciones/todas")->with("error", "Esa solicitud ya no está pendiente");
+        }
+
+        // El prestador puede aceptar o rechazar. El cliente puede cancelar.
+        $permitido = false;
+
+        if ($servicio->_idPrestador == session("idUsuario")) {
+            if ($form->nmEstado == "aceptada" || $form->nmEstado == "rechazada") {
+                $permitido = true;
+            }
+        }
+
+        if ($contratacion->_idCliente == session("idUsuario")) {
+            if ($form->nmEstado == "cancelada") {
+                $permitido = true;
+            }
+        }
+
+        if (!$permitido) {
+            return redirect("/contrataciones/todas")->with("error", "No podés hacer eso con esta solicitud");
+        }
+
+        $contratacion->_estado = $form->nmEstado;
+        $contratacion->save();
+
+        return redirect("/contrataciones/todas")->with("mensaje", "La solicitud quedó " . $form->nmEstado);
     }
 }

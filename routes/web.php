@@ -34,6 +34,9 @@ Route::get("/contrataciones/todas", [TContratacionesController::class, "fnVerTod
 Route::get("/contrataciones/agregar/{id}", [TContratacionesController::class, "fnCrear"]);
 Route::post("/contrataciones/creando", [TContratacionesController::class, "fnGuardar"]);
 
+// Aceptar, rechazar o cancelar una solicitud
+Route::post("/contrataciones/cambiando", [TContratacionesController::class, "fnCambiarEstado"]);
+
 // Registrarse, iniciar sesión y cerrar sesión
 Route::get("/usuarios/registro", [TUsuariosController::class, "fnRegistro"]);
 Route::post("/usuarios/registrando", [TUsuariosController::class, "fnGuardar"]);
