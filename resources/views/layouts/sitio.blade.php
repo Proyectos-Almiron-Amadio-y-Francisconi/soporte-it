@@ -19,7 +19,7 @@
                 @if(session("idUsuario"))
                     <a href="/contrataciones/todas">Solicitudes</a>
                     <span class="usuario">Hola, {{ session("nombreUsuario") }}</span>
-                    <a href="/usuarios/salir">Salir</a>
+                    <a class="boton boton-rojo" href="/usuarios/salir">Salir</a>
                 @else
                     <a href="/usuarios/login">Iniciar sesión</a>
                     <a href="/usuarios/registro">Registrarse</a>
