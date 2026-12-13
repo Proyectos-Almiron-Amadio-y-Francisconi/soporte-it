@@ -17,13 +17,6 @@
         {{-- Guarda cuál servicio se está solicitando --}}
         <input type="hidden" name="nmIdServicio" value="{{ $servicio->_id }}">
 
-        <label>Cliente</label>
-        <select name="nmIdCliente" required>
-            @foreach ($clientes as $cliente)
-                <option value="{{ $cliente->_id }}">{{ $cliente->_nombre }}</option>
-            @endforeach
-        </select>
-
         <label>Mensaje para el prestador</label>
         <textarea name="nmMensaje" rows="4"></textarea>
 

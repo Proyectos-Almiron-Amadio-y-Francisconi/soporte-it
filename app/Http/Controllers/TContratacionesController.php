@@ -12,6 +12,11 @@ class TContratacionesController extends Controller
     // Muestra todas las solicitudes
     public function fnVerTodas()
     {
+        // Para ver las solicitudes hay que haber iniciado sesión
+        if (!session("idUsuario")) {
+            return redirect("/usuarios/login")->with("mensaje", "Iniciá sesión para ver las solicitudes");
+        }
+
         $contrataciones = TContrataciones::all();
 
         // A cada solicitud le agrego el título del servicio y el nombre del cliente
@@ -26,32 +31,49 @@ class TContratacionesController extends Controller
     // Muestra el formulario para solicitar un servicio
     public function fnCrear(string $id)
     {
-        // Solo los usuarios con rol cliente pueden solicitar
-        $clientes = TUsuarios::all()->where("_rol", "cliente");
+        // Para solicitar hay que haber iniciado sesión
+        if (!session("idUsuario")) {
+            return redirect("/usuarios/login")->with("mensaje", "Iniciá sesión para solicitar un servicio");
+        }
 
-        return view("vistaCrearContratacion", [
-            "servicio" => TServicios::find($id),
-            "clientes" => $clientes
-        ]);
+        $servicio = TServicios::find($id);
+
+        // No se puede solicitar un servicio propio
+        if ($servicio->_idPrestador == session("idUsuario")) {
+            return redirect("/servicios/todos")->with("error", "No podés solicitar tu propio servicio");
+        }
+
+        return view("vistaCrearContratacion", ["servicio" => $servicio]);
     }
 
     // Guarda la solicitud y va al listado de solicitudes
     public function fnGuardar(Request $request)
     {
+        if (!session("idUsuario")) {
+            return redirect("/usuarios/login")->with("mensaje", "Iniciá sesión para solicitar un servicio");
+        }
+
         $request->validate([
-            "nmIdServicio" => "required",
-            "nmIdCliente" => "required"
+            "nmIdServicio" => "required"
         ]);
 
         $form = (object)$request->all();
 
+        $servicio = TServicios::find($form->nmIdServicio);
+
+        // No se puede solicitar un servicio propio
+        if ($servicio->_idPrestador == session("idUsuario")) {
+            return redirect("/servicios/todos")->with("error", "No podés solicitar tu propio servicio");
+        }
+
+        // El cliente es el usuario que tiene la sesión iniciada
         TContrataciones::create([
             "_idServicio" => $form->nmIdServicio,
-            "_idCliente" => $form->nmIdCliente,
+            "_idCliente" => session("idUsuario"),
             "_estado" => "pendiente",
             "_mensaje" => $form->nmMensaje
         ]);
 
-        return redirect("/contrataciones/todas");
+        return redirect("/contrataciones/todas")->with("mensaje", "Solicitud enviada");
     }
 }
