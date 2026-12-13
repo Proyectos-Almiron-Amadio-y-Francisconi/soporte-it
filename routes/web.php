@@ -10,3 +10,6 @@ Route::get("/", function () {
 
 // Listado de servicios
 Route::get("/servicios/todos", [TServiciosController::class, "index"]);
+
+// Filtro de servicios por categoría
+Route::post("/servicios/filtrar", [TServiciosController::class, "buscar"]);
