@@ -1,7 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TServiciosController;
 
-Route::get('/', function () {
-    return view('welcome');
+// La página de inicio lleva al listado de servicios
+Route::get("/", function () {
+    return redirect("/servicios/todos");
 });
+
+// Listado de servicios
+Route::get("/servicios/todos", [TServiciosController::class, "index"]);
