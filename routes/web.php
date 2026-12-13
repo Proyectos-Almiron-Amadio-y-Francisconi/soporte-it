@@ -21,3 +21,6 @@ Route::post("/servicios/creando", [TServiciosController::class, "store"]);
 // Editar un servicio
 Route::get("/servicios/editar/{id}", [TServiciosController::class, "edit"]);
 Route::post("/servicios/editando", [TServiciosController::class, "update"]);
+
+// Borrar un servicio
+Route::post("/servicios/borrar/{id}", [TServiciosController::class, "destroy"]);

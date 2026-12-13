@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\TServicios;
 use App\Models\TCategorias;
 use App\Models\TUsuarios;
+use App\Models\TContrataciones;
 use Illuminate\Http\Request;
 
 class TServiciosController extends Controller
@@ -119,12 +120,22 @@ class TServiciosController extends Controller
         return redirect("/servicios/todos");
     }
 
-    // Los demás métodos se completan más adelante
-    public function show(string $id)
+    // Borra el servicio y vuelve al listado
+    public function destroy(string $id)
     {
+        // Primero borro las solicitudes de ese servicio, si tiene
+        $solicitudes = TContrataciones::all()->where("_idServicio", $id);
+        foreach ($solicitudes as $solicitud) {
+            $solicitud->delete();
+        }
+
+        TServicios::find($id)->delete();
+
+        return redirect("/servicios/todos");
     }
 
-    public function destroy(string $id)
+    // Este método se completa más adelante
+    public function show(string $id)
     {
     }
 }
