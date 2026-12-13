@@ -21,7 +21,7 @@
     </header>
 
     {{-- Acá cada página pone su contenido --}}
-    @yield("contenido")
+    @yield("acaVaElMain")
 
     <footer class="pie">
         <div class="contenedor">

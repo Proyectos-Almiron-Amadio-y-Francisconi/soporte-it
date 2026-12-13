@@ -1,6 +1,6 @@
 @extends("layouts.sitio")
 
-@section("contenido")
+@section("acaVaElMain")
 
 {{-- Banda oscura con el título --}}
 <div class="portada">
