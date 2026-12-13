@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TServiciosController;
 use App\Http\Controllers\TContratacionesController;
+use App\Http\Controllers\TUsuariosController;
 
 // La página de inicio lleva al listado de servicios
 Route::get("/", function () {
@@ -32,3 +33,7 @@ Route::get("/contrataciones/todas", [TContratacionesController::class, "fnVerTod
 // Solicitar un servicio
 Route::get("/contrataciones/agregar/{id}", [TContratacionesController::class, "fnCrear"]);
 Route::post("/contrataciones/creando", [TContratacionesController::class, "fnGuardar"]);
+
+// Crear un usuario nuevo
+Route::get("/usuarios/agregar", [TUsuariosController::class, "fnCrear"]);
+Route::post("/usuarios/creando", [TUsuariosController::class, "fnGuardar"]);
