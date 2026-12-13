@@ -14,13 +14,6 @@
     <form class="formulario" method="POST" action="/servicios/creando">
         @csrf
 
-        <label>Prestador</label>
-        <select name="nmIdPrestador" required>
-            @foreach ($prestadores as $prestador)
-                <option value="{{ $prestador->_id }}">{{ $prestador->_nombre }}</option>
-            @endforeach
-        </select>
-
         <label>Categoría</label>
         <select name="nmIdCategoria" required>
             @foreach ($categorias as $categoria)

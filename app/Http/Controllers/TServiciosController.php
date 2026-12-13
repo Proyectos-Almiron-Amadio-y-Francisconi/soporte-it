@@ -56,20 +56,24 @@ class TServiciosController extends Controller
     // Muestra el formulario para publicar un servicio
     public function fnCrear()
     {
-        // Solo los usuarios con rol prestador pueden publicar
-        $prestadores = TUsuarios::all()->where("_rol", "prestador");
+        // Para publicar hay que haber iniciado sesión
+        if (!session("idUsuario")) {
+            return redirect("/usuarios/login")->with("mensaje", "Iniciá sesión para publicar un servicio");
+        }
 
         return view("vistaCrearServicio", [
-            "categorias" => TCategorias::all(),
-            "prestadores" => $prestadores
+            "categorias" => TCategorias::all()
         ]);
     }
 
     // Guarda el servicio nuevo y vuelve al listado
     public function fnGuardar(Request $request)
     {
+        if (!session("idUsuario")) {
+            return redirect("/usuarios/login")->with("mensaje", "Iniciá sesión para publicar un servicio");
+        }
+
         $request->validate([
-            "nmIdPrestador" => "required",
             "nmIdCategoria" => "required",
             "nmTitulo" => "required",
             "nmPrecio" => "required|numeric"
@@ -77,8 +81,9 @@ class TServiciosController extends Controller
 
         $form = (object)$request->all();
 
+        // El prestador es el usuario que tiene la sesión iniciada
         TServicios::create([
-            "_idPrestador" => $form->nmIdPrestador,
+            "_idPrestador" => session("idUsuario"),
             "_idCategoria" => $form->nmIdCategoria,
             "_titulo" => $form->nmTitulo,
             "_descripcion" => $form->nmDescripcion,
@@ -91,8 +96,19 @@ class TServiciosController extends Controller
     // Muestra el formulario para editar un servicio
     public function fnEditar(string $id)
     {
+        if (!session("idUsuario")) {
+            return redirect("/usuarios/login")->with("mensaje", "Iniciá sesión para editar tus servicios");
+        }
+
+        $servicio = TServicios::find($id);
+
+        // Solo el que publicó el servicio lo puede editar
+        if ($servicio->_idPrestador != session("idUsuario")) {
+            return redirect("/servicios/todos")->with("error", "Solo podés editar tus propios servicios");
+        }
+
         return view("vistaEditarServicio", [
-            "servicio" => TServicios::find($id),
+            "servicio" => $servicio,
             "categorias" => TCategorias::all()
         ]);
     }
@@ -100,6 +116,10 @@ class TServiciosController extends Controller
     // Guarda los cambios del servicio y vuelve al listado
     public function fnActualizar(Request $request)
     {
+        if (!session("idUsuario")) {
+            return redirect("/usuarios/login")->with("mensaje", "Iniciá sesión para editar tus servicios");
+        }
+
         $request->validate([
             "nmId" => "required",
             "nmIdCategoria" => "required",
@@ -109,8 +129,14 @@ class TServiciosController extends Controller
 
         $form = (object)$request->all();
 
-        // Busco el servicio, le cambio los datos y lo guardo
         $servicio = TServicios::find($form->nmId);
+
+        // Solo el que publicó el servicio lo puede cambiar
+        if ($servicio->_idPrestador != session("idUsuario")) {
+            return redirect("/servicios/todos")->with("error", "Solo podés editar tus propios servicios");
+        }
+
+        // Le cambio los datos y lo guardo
         $servicio->_idCategoria = $form->nmIdCategoria;
         $servicio->_titulo = $form->nmTitulo;
         $servicio->_descripcion = $form->nmDescripcion;
@@ -123,13 +149,24 @@ class TServiciosController extends Controller
     // Borra el servicio y vuelve al listado
     public function fnBorrar(string $id)
     {
+        if (!session("idUsuario")) {
+            return redirect("/usuarios/login")->with("mensaje", "Iniciá sesión para borrar tus servicios");
+        }
+
+        $servicio = TServicios::find($id);
+
+        // Solo el que publicó el servicio lo puede borrar
+        if ($servicio->_idPrestador != session("idUsuario")) {
+            return redirect("/servicios/todos")->with("error", "Solo podés borrar tus propios servicios");
+        }
+
         // Primero borro las solicitudes de ese servicio, si tiene
         $solicitudes = TContrataciones::all()->where("_idServicio", $id);
         foreach ($solicitudes as $solicitud) {
             $solicitud->delete();
         }
 
-        TServicios::find($id)->delete();
+        $servicio->delete();
 
         return redirect("/servicios/todos");
     }
