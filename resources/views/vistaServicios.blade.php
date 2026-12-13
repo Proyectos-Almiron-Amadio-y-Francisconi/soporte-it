@@ -38,6 +38,12 @@
 
                 <div class="acciones">
                     <a class="boton boton-gris" href="/servicios/editar/{{ $servicio->_id }}">Editar</a>
+
+                    {{-- El borrado va por POST, con una pregunta antes de borrar --}}
+                    <form method="POST" action="/servicios/borrar/{{ $servicio->_id }}">
+                        @csrf
+                        <button class="boton boton-rojo" type="submit" onclick="return confirm('¿Borrar este servicio?')">Borrar</button>
+                    </form>
                 </div>
             </div>
         @empty
