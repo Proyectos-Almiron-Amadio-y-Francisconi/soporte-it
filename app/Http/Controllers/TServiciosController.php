@@ -52,15 +52,42 @@ class TServiciosController extends Controller
         }
     }
 
-    // Los demás métodos se completan más adelante
+    // Muestra el formulario para publicar un servicio
     public function create()
     {
+        // Solo los usuarios con rol prestador pueden publicar
+        $prestadores = TUsuarios::all()->where("_rol", "prestador");
+
+        return view("vistaCrearServicio", [
+            "categorias" => TCategorias::all(),
+            "prestadores" => $prestadores
+        ]);
     }
 
+    // Guarda el servicio nuevo y vuelve al listado
     public function store(Request $request)
     {
+        $request->validate([
+            "nmIdPrestador" => "required",
+            "nmIdCategoria" => "required",
+            "nmTitulo" => "required",
+            "nmPrecio" => "required|numeric"
+        ]);
+
+        $form = (object)$request->all();
+
+        TServicios::create([
+            "_idPrestador" => $form->nmIdPrestador,
+            "_idCategoria" => $form->nmIdCategoria,
+            "_titulo" => $form->nmTitulo,
+            "_descripcion" => $form->nmDescripcion,
+            "_precio" => $form->nmPrecio
+        ]);
+
+        return redirect("/servicios/todos");
     }
 
+    // Los demás métodos se completan más adelante
     public function show(string $id)
     {
     }

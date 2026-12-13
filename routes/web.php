@@ -13,3 +13,7 @@ Route::get("/servicios/todos", [TServiciosController::class, "index"]);
 
 // Filtro de servicios por categoría
 Route::post("/servicios/filtrar", [TServiciosController::class, "buscar"]);
+
+// Publicar un servicio nuevo
+Route::get("/servicios/agregar", [TServiciosController::class, "create"]);
+Route::post("/servicios/creando", [TServiciosController::class, "store"]);
