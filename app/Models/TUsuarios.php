@@ -12,6 +12,6 @@ class TUsuarios extends Model
 
     // Campos que se pueden guardar con create()
     protected $fillable = [
-        "_nombre", "_email", "_rol"
+        "_nombre", "_email", "_clave"
     ];
 }

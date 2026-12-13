@@ -12,9 +12,10 @@ return new class extends Migration
         Schema::create('TUsuarios', function (Blueprint $table) {
             $table->id('_id');
             $table->string('_nombre');
-            $table->string('_email')->nullable();
-            // Rol del usuario: "cliente" o "prestador"
-            $table->string('_rol');
+            // El email no se puede repetir
+            $table->string('_email')->unique();
+            // Contraseña guardada encriptada
+            $table->string('_clave');
             // Eloquent necesita las columnas created_at y updated_at
             $table->timestamps();
         });
