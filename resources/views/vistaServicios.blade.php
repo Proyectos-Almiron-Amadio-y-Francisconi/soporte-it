@@ -11,6 +11,22 @@
 </div>
 
 <div class="contenedor principal">
+
+    {{-- Filtro por categoría --}}
+    <form class="filtro" method="POST" action="/servicios/filtrar">
+        @csrf
+        <label>Categoría:</label>
+        <select name="nmCategoria">
+            <option value="">Todas</option>
+            @foreach ($categorias as $categoria)
+                <option value="{{ $categoria->_id }}" @if ($categoria->_id == $elegida) selected @endif>
+                    {{ $categoria->_nombre }}
+                </option>
+            @endforeach
+        </select>
+        <button class="boton" type="submit">Filtrar</button>
+    </form>
+
     <div class="lista">
         @forelse ($lista as $servicio)
             <div class="tarjeta">
@@ -21,7 +37,7 @@
                 <span class="precio">${{ number_format($servicio->_precio, 0, ",", ".") }}</span>
             </div>
         @empty
-            <p class="vacio">Todavía no hay servicios publicados.</p>
+            <p class="vacio">No hay servicios en esta categoría.</p>
         @endforelse
     </div>
 </div>
