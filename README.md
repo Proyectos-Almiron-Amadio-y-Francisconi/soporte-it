@@ -1,58 +1,170 @@
-# Portales y Comercio Electrónico – TP Final
+# Soporte IT
 
-Plataforma web de publicación y contratación de servicios.
+Plataforma web para publicar y solicitar servicios informáticos. Trabajo final de Portales y Comercio Electrónico.
 
-## Estado
-En desarrollo
-
-## Integrantes
-- Florencia Almiron
-- Franco Ezequiel Amadio
-- Candela Francisconi Torres
-
-## Materia
-Portales y Comercio Electrónico – Prof. Carlos F. Gorosito
+**Integrantes:** Candela Francisconi Torres, Florencia Almirón y Franco Ezequiel Amadio
 
 ---
 
-## Primera Semana: Propuesta y Planificación
+## 1. Descripción
 
-### 1. Descripción del Proyecto
-- **Temática:** Servicios informáticos.
-- **Propósito:** Conectar prestadores de servicio de soporte técnico (técnicos, reparadores de hardware, administradores de redes) con usuarios particulares o pequeñas empresas que requieren asistencia técnica, mantenimiento o reparación de equipos.
-- **Público destinatario:** 
-  - *Prestadores:* Técnicos informáticos independientes que buscan ofrecer sus servicios, establecer tarifas y captar clientes.
-  - *Clientes (Usuarios):* Personas o negocios que necesitan soluciones a problemas tecnológicos.
+Soporte IT conecta a técnicos que ofrecen servicios de reparación y soporte (hardware, software y redes) con personas que necesitan resolver un problema con sus equipos.
 
-### 2. Funcionalidades Previstas
-- **Gestión de Usuarios:** Registro y autenticación en la plataforma con roles diferenciados (Cliente y Prestador).
-- **Gestión de Servicios (CRUD):** Los prestadores podrán crear, editar, eliminar y listar los servicios que ofrecen, incluyendo título, descripción, categoría y tarifa.
-- **Búsqueda y Exploración:** Los clientes podrán visualizar un catálogo de servicios publicados y filtrarlos por categorías (ej. Hardware, Software, Redes).
-- **Contratación de Servicios:** Un flujo donde el cliente envía una solicitud de contratación al prestador detallando su problema.
-- **Seguimiento:** Un panel donde el prestador puede ver sus solicitudes recibidas y el cliente puede consultar el estado de las suyas.
+---
 
-### 3. Diseño de la Base de Datos
-Se proponen las siguientes tablas principales para el modelo relacional:
+## 2. Tipos de usuarios y funciones
 
-- **Users (Usuarios):** 
-  - *Campos principales:* `id`, `name`, `email`, `password`, `role` (cliente/prestador), `timestamps`.
-- **Categories (Categorías):** 
-  - *Campos principales:* `id`, `name`, `description`, `timestamps`.
-- **Services (Servicios):**
-  - *Campos principales:* `id`, `user_id` (FK), `category_id` (FK), `title`, `description`, `price`, `timestamps`.
-  - *Relaciones:* Pertenece a un Usuario (prestador) y a una Categoría.
-- **Service_Requests (Solicitudes de Contratación):**
-  - *Campos principales:* `id`, `service_id` (FK), `client_id` (FK), `status` (pendiente, aceptada, rechazada), `message`, `timestamps`.
-  - *Relaciones:* Pertenece a un Servicio y a un Usuario (cliente).
+| Usuario | Qué puede hacer |
+|---|---|
+| Cliente | Ver los servicios, filtrarlos por categoría y solicitar uno. |
+| Prestador | Publicar un servicio, editarlo y borrarlo. |
 
-### 4. Tecnologías Elegidas
-- **Lenguaje y Framework:** PHP con Laravel.
-- **Motor de Base de Datos:** SQLite.
-- **Justificación:** Se elige SQLite porque es un motor ligero que viene integrado y no requiere la configuración de un servidor de base de datos externo (como MySQL). Esto agiliza el desarrollo inicial, facilita compartir el repositorio Git entre los integrantes del grupo sin problemas de configuración, y permite ejecutar las migraciones de manera rápida y portable.
+Los dos pueden ver el listado de solicitudes. No existe inicio de sesión: quien publica o solicita elige su usuario en el formulario.
 
-### 5. Primer Avance Técnico
-Para esta primera semana, el avance técnico incluye:
-- Inicialización del repositorio Git y estructura inicial del proyecto en Laravel.
-- Configuración del entorno (`.env`) para la conexión con SQLite.
-- Creación de las migraciones para las tablas `users`, `categories`, `services` y `service_requests`.
-- Creación de los Modelos en Laravel y definición de sus relaciones principales utilizando programación orientada a objetos (Eloquent ORM).
+---
+
+## 3. Funcionalidades
+
+| Función | Ruta |
+|---|---|
+| Listado de servicios | `GET /servicios/todos` |
+| Filtro por categoría | `POST /servicios/filtrar` |
+| Formulario para publicar | `GET /servicios/agregar` |
+| Guardar el servicio | `POST /servicios/creando` |
+| Formulario para editar | `GET /servicios/editar/{id}` |
+| Guardar los cambios | `POST /servicios/editando` |
+| Borrar un servicio | `POST /servicios/borrar/{id}` |
+| Formulario para solicitar | `GET /contrataciones/agregar/{id}` |
+| Guardar la solicitud | `POST /contrataciones/creando` |
+| Listado de solicitudes | `GET /contrataciones/todas` |
+
+Toda solicitud nueva queda en estado **pendiente**. Si se borra un servicio, también se borran sus solicitudes.
+
+---
+
+## 4. Modelo de datos
+
+**TUsuarios**
+| Columna | Tipo | Detalle |
+|---|---|---|
+| `_id` | entero | clave primaria |
+| `_nombre` | texto | |
+| `_email` | texto | opcional |
+| `_rol` | texto | `prestador` o `cliente` |
+
+**TCategorias**
+| Columna | Tipo | Detalle |
+|---|---|---|
+| `_id` | entero | clave primaria |
+| `_nombre` | texto | |
+| `_descripcion` | texto | opcional |
+
+**TServicios**
+| Columna | Tipo | Detalle |
+|---|---|---|
+| `_id` | entero | clave primaria |
+| `_idPrestador` | entero | clave foránea a `TUsuarios` |
+| `_idCategoria` | entero | clave foránea a `TCategorias` |
+| `_titulo` | texto | |
+| `_descripcion` | texto | opcional |
+| `_precio` | decimal | |
+
+**TContrataciones**
+| Columna | Tipo | Detalle |
+|---|---|---|
+| `_id` | entero | clave primaria |
+| `_idServicio` | entero | clave foránea a `TServicios` |
+| `_idCliente` | entero | clave foránea a `TUsuarios` |
+| `_estado` | texto | por defecto `pendiente` |
+| `_mensaje` | texto | opcional |
+
+**Relaciones**
+- Un prestador publica muchos servicios.
+- Una categoría tiene muchos servicios.
+- Un servicio tiene muchas solicitudes.
+- Un cliente hace muchas solicitudes.
+
+---
+
+## 5. Motor de base de datos
+
+Usamos **SQLite** porque guarda todo en un solo archivo (`database/database.sqlite`), no hay que instalar ningún servidor y funciona con Laravel sin cambios.
+
+---
+
+## 6. Tecnologías
+
+- PHP y Laravel
+- Blade para las vistas
+- SQLite como base de datos
+- CSS
+
+---
+
+## 7. Estructura principal
+
+```
+app/Models/                 TUsuarios, TCategorias, TServicios, TContrataciones
+app/Http/Controllers/       TServiciosController, TContratacionesController
+database/migrations/        una migración por tabla
+routes/web.php              todas las rutas
+resources/views/            vistas de servicios y de solicitudes
+resources/views/layouts/    sitio.blade.php (header y footer)
+public/css/estilos.css      estilos del sitio
+```
+
+---
+
+## 8. Cómo ejecutar el proyecto
+
+1. Instalar las dependencias:
+   ```
+   composer install
+   ```
+2. Copiar la configuración y generar la clave:
+   ```
+   copy .env.example .env
+   php artisan key:generate
+   ```
+3. Crear las tablas (si pregunta por crear `database.sqlite`, responder que sí):
+   ```
+   php artisan migrate
+   ```
+4. Cargar los datos de ejemplo (más abajo).
+5. Prender el servidor:
+   ```
+   php artisan serve
+   ```
+6. Abrir `http://localhost:8000`.
+
+**Datos de ejemplo**
+
+Se cargan con el gestor SQLite usado en clase, abriendo `database/database.sqlite`:
+
+```sql
+INSERT INTO TUsuarios (_nombre, _email, _rol) VALUES ('Franco Amadio', 'franco@ejemplo.com', 'prestador');
+INSERT INTO TUsuarios (_nombre, _email, _rol) VALUES ('Florencia Almirón', 'florencia@ejemplo.com', 'prestador');
+INSERT INTO TUsuarios (_nombre, _email, _rol) VALUES ('Candela Francisconi', 'candela@ejemplo.com', 'cliente');
+
+INSERT INTO TCategorias (_nombre, _descripcion) VALUES ('Hardware', 'Reparación y mantenimiento de equipos');
+INSERT INTO TCategorias (_nombre, _descripcion) VALUES ('Software', 'Instalación y configuración de programas');
+INSERT INTO TCategorias (_nombre, _descripcion) VALUES ('Redes', 'Internet, WiFi y cableado');
+
+INSERT INTO TServicios (_idPrestador, _idCategoria, _titulo, _descripcion, _precio) VALUES (1, 1, 'Cambio de pantalla de notebook', 'Reemplazo de pantalla dañada o rota', 45000);
+INSERT INTO TServicios (_idPrestador, _idCategoria, _titulo, _descripcion, _precio) VALUES (2, 2, 'Formateo e instalación de Windows', 'Respaldo de archivos, instalación y programas básicos', 15000);
+INSERT INTO TServicios (_idPrestador, _idCategoria, _titulo, _descripcion, _precio) VALUES (1, 1, 'Limpieza y cambio de pasta térmica', 'Limpieza interna de PC o notebook', 12000);
+INSERT INTO TServicios (_idPrestador, _idCategoria, _titulo, _descripcion, _precio) VALUES (2, 3, 'Configuración de router y WiFi', 'Instalación y configuración de la red del hogar', 10000);
+```
+
+---
+
+## 9. Mejoras futuras
+
+Cosas que podríamos agregar a la web, pero que no incluimos para enfocarnos en lo que pide la consigna:
+
+- Registro e inicio de sesión, con roles de cliente y prestador.
+- Que cada prestador edite y borre solamente sus propios servicios.
+- Crear usuarios nuevos desde la página.
+- Que el prestador acepte o rechace las solicitudes.
+- Un panel para que el prestador vea las solicitudes que recibió y el cliente el estado de las suyas.
+- Reseñas y mensajes entre cliente y prestador.
