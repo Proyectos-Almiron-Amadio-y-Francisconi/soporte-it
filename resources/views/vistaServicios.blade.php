@@ -35,6 +35,10 @@
                 <p>{{ $servicio->_descripcion }}</p>
                 <p>Lo ofrece: {{ $servicio->prestador }}</p>
                 <span class="precio">${{ number_format($servicio->_precio, 0, ",", ".") }}</span>
+
+                <div class="acciones">
+                    <a class="boton boton-gris" href="/servicios/editar/{{ $servicio->_id }}">Editar</a>
+                </div>
             </div>
         @empty
             <p class="vacio">No hay servicios en esta categoría.</p>
