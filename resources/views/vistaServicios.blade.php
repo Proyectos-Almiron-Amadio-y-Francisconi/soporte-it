@@ -37,6 +37,7 @@
                 <span class="precio">${{ number_format($servicio->_precio, 0, ",", ".") }}</span>
 
                 <div class="acciones">
+                    <a class="boton" href="/contrataciones/agregar/{{ $servicio->_id }}">Solicitar</a>
                     <a class="boton boton-gris" href="/servicios/editar/{{ $servicio->_id }}">Editar</a>
 
                     {{-- El borrado va por POST, con una pregunta antes de borrar --}}
