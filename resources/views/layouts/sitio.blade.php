@@ -14,7 +14,17 @@
             <a class="logo" href="/servicios/todos">Soporte IT</a>
             <nav class="menu">
                 <a href="/servicios/todos">Servicios</a>
-                <a href="/contrataciones/todas">Solicitudes</a>
+
+                {{-- El menú cambia si hay una sesión iniciada o no --}}
+                @if(session("idUsuario"))
+                    <a href="/contrataciones/todas">Solicitudes</a>
+                    <span class="usuario">Hola, {{ session("nombreUsuario") }}</span>
+                    <a href="/usuarios/salir">Salir</a>
+                @else
+                    <a href="/usuarios/login">Iniciar sesión</a>
+                    <a href="/usuarios/registro">Registrarse</a>
+                @endif
+
                 <a class="boton" href="/servicios/agregar">Publicar servicio</a>
             </nav>
         </div>
