@@ -1,0 +1,242 @@
+/* Tipografía del sitio */
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Roboto", Arial, sans-serif;
+    color: #222222;
+    background: #ffffff;
+    line-height: 1.5;
+}
+
+a {
+    color: #278A2A;
+}
+
+/* Ancho máximo del contenido */
+.contenedor {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Cabecera blanca con el logo a la izquierda y los enlaces a la derecha */
+.cabecera {
+    background: #ffffff;
+    border-bottom: 1px solid #dddddd;
+}
+
+.barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 700;
+    color: #12232B;
+    text-decoration: none;
+}
+
+.menu {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.menu a {
+    color: #12232B;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* Botón verde */
+.boton {
+    display: inline-block;
+    padding: 9px 18px;
+    background: #278A2A;
+    color: #ffffff;
+    border: none;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu a.boton {
+    color: #ffffff;
+}
+
+.boton:hover {
+    background: #1f6f22;
+}
+
+/* Botón gris para acciones secundarias */
+.boton-gris {
+    background: #6b7780;
+}
+
+.boton-gris:hover {
+    background: #55606a;
+}
+
+/* Botón rojo para borrar */
+.boton-rojo {
+    background: #b3261e;
+}
+
+.boton-rojo:hover {
+    background: #8f1d17;
+}
+
+/* Banda oscura con el título de cada página */
+.portada {
+    background: #12232B;
+    color: #ffffff;
+    padding: 50px 0;
+}
+
+.portada h1 {
+    margin: 0 0 8px 0;
+    font-size: 36px;
+}
+
+.portada p {
+    margin: 0;
+    color: #c9d3d8;
+}
+
+/* Contenido principal */
+.principal {
+    padding: 30px 0 50px 0;
+}
+
+/* Listado de servicios */
+.lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.tarjeta {
+    border: 1px solid #dddddd;
+    padding: 20px;
+    background: #ffffff;
+}
+
+.tarjeta h3 {
+    margin: 0 0 8px 0;
+    color: #12232B;
+}
+
+.tarjeta p {
+    margin: 0 0 10px 0;
+    color: #555555;
+}
+
+.categoria {
+    font-size: 14px;
+    color: #278A2A;
+    font-weight: 500;
+}
+
+.precio {
+    font-size: 20px;
+    font-weight: 700;
+    color: #12232B;
+}
+
+.acciones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.acciones form {
+    margin: 0;
+}
+
+/* Filtro por categoría */
+.filtro {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+/* Formularios */
+.formulario {
+    max-width: 520px;
+}
+
+.formulario label {
+    display: block;
+    margin: 16px 0 6px 0;
+    font-weight: 500;
+}
+
+.formulario input,
+.formulario select,
+.formulario textarea,
+.filtro select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #bbbbbb;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.filtro select {
+    width: auto;
+}
+
+.formulario button {
+    margin-top: 20px;
+}
+
+/* Mensajes de error de los formularios */
+.error {
+    color: #b3261e;
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+/* Tabla de solicitudes */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 10px;
+    border-bottom: 1px solid #dddddd;
+}
+
+th {
+    background: #f3f5f6;
+    color: #12232B;
+}
+
+.vacio {
+    color: #777777;
+}
+
+/* Pie de página */
+.pie {
+    border-top: 1px solid #dddddd;
+    padding: 20px 0;
+    color: #777777;
+    font-size: 14px;
+}
