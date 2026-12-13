@@ -12,6 +12,15 @@
 
 <div class="contenedor principal">
 
+    {{-- Avisos que llegan desde otras páginas --}}
+    @if(session("mensaje"))
+        <p class="aviso">{{ session("mensaje") }}</p>
+    @endif
+
+    @if(session("error"))
+        <p class="error">{{ session("error") }}</p>
+    @endif
+
     {{-- Filtro por categoría --}}
     <form class="filtro" method="POST" action="/servicios/filtrar">
         @csrf
@@ -38,13 +47,17 @@
 
                 <div class="acciones">
                     <a class="boton" href="/contrataciones/agregar/{{ $servicio->_id }}">Solicitar</a>
-                    <a class="boton boton-gris" href="/servicios/editar/{{ $servicio->_id }}">Editar</a>
 
-                    {{-- El borrado va por POST, con una pregunta antes de borrar --}}
-                    <form method="POST" action="/servicios/borrar/{{ $servicio->_id }}">
-                        @csrf
-                        <button class="boton boton-rojo" type="submit" onclick="return confirm('¿Borrar este servicio?')">Borrar</button>
-                    </form>
+                    {{-- Editar y borrar solo los ve quien publicó el servicio --}}
+                    @if (session("idUsuario") == $servicio->_idPrestador)
+                        <a class="boton boton-gris" href="/servicios/editar/{{ $servicio->_id }}">Editar</a>
+
+                        {{-- El borrado va por POST, con una pregunta antes de borrar --}}
+                        <form method="POST" action="/servicios/borrar/{{ $servicio->_id }}">
+                            @csrf
+                            <button class="boton boton-rojo" type="submit" onclick="return confirm('¿Borrar este servicio?')">Borrar</button>
+                        </form>
+                    @endif
                 </div>
             </div>
         @empty
