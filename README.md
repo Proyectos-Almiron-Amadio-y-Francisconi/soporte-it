@@ -142,25 +142,12 @@ public/css/estilos.css      estilos del sitio
    ```
    php artisan migrate
    ```
-4. Cargar las categorías (más abajo).
-5. Prender el servidor:
+4. Prender el servidor:
    ```
    php artisan serve
    ```
-6. Abrir `http://localhost:8000`.
-7. Registrarse desde la página (menú **Registrarse**) e iniciar sesión.
-
-**Categorías**
-
-Se cargan con el gestor SQLite usado en clase, abriendo `database/database.sqlite`:
-
-```sql
-INSERT INTO TCategorias (_nombre, _descripcion) VALUES ('Hardware', 'Reparación y mantenimiento de equipos');
-INSERT INTO TCategorias (_nombre, _descripcion) VALUES ('Software', 'Instalación y configuración de programas');
-INSERT INTO TCategorias (_nombre, _descripcion) VALUES ('Redes', 'Internet, WiFi y cableado');
-```
-
-Los usuarios y los servicios se crean desde la propia página.
+5. Abrir `http://localhost:8000`.
+6. Registrarse desde la página (menú **Registrarse**) e iniciar sesión. Los usuarios y los servicios se crean desde la propia página.
 
 ---
 
@@ -169,5 +156,4 @@ Los usuarios y los servicios se crean desde la propia página.
 Cosas que podríamos agregar a la web, pero que no incluimos para enfocarnos en lo que pide la consigna:
 
 - Recuperar la contraseña si se olvida.
-- Un administrador que gestione categorías y usuarios.
 - Reseñas y mensajes entre cliente y prestador.
