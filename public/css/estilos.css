@@ -56,6 +56,11 @@ a {
     font-weight: 500;
 }
 
+/* Nombre del usuario que tiene la sesión iniciada */
+.menu .usuario {
+    color: #555555;
+}
+
 /* Botón verde */
 .boton {
     display: inline-block;
@@ -205,11 +210,24 @@ a {
     margin-top: 20px;
 }
 
-/* Mensajes de error de los formularios */
+/* Mensaje de error (rojo) */
 .error {
+    max-width: 520px;
+    margin: 0 0 12px 0;
+    padding: 10px 12px;
+    border-radius: 3px;
+    background: #fbeaea;
     color: #b3261e;
-    font-size: 14px;
-    margin-top: 4px;
+}
+
+/* Mensaje de aviso (verde) */
+.aviso {
+    max-width: 520px;
+    margin: 0 0 12px 0;
+    padding: 10px 12px;
+    border-radius: 3px;
+    background: #e8f4e8;
+    color: #1f6f22;
 }
 
 /* Tabla de solicitudes */
