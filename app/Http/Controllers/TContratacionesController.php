@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 class TContratacionesController extends Controller
 {
     // Muestra todas las solicitudes
-    public function index()
+    public function fnVerTodas()
     {
         $contrataciones = TContrataciones::all();
 
@@ -24,7 +24,7 @@ class TContratacionesController extends Controller
     }
 
     // Muestra el formulario para solicitar un servicio
-    public function create(string $id)
+    public function fnCrear(string $id)
     {
         // Solo los usuarios con rol cliente pueden solicitar
         $clientes = TUsuarios::all()->where("_rol", "cliente");
@@ -36,7 +36,7 @@ class TContratacionesController extends Controller
     }
 
     // Guarda la solicitud y va al listado de solicitudes
-    public function store(Request $request)
+    public function fnGuardar(Request $request)
     {
         $request->validate([
             "nmIdServicio" => "required",
@@ -53,22 +53,5 @@ class TContratacionesController extends Controller
         ]);
 
         return redirect("/contrataciones/todas");
-    }
-
-    // Estos métodos no se usan en este proyecto
-    public function show(string $id)
-    {
-    }
-
-    public function edit(string $id)
-    {
-    }
-
-    public function update(Request $request, string $id)
-    {
-    }
-
-    public function destroy(string $id)
-    {
     }
 }

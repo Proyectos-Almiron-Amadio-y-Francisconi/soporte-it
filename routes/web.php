@@ -10,25 +10,25 @@ Route::get("/", function () {
 });
 
 // Listado de servicios
-Route::get("/servicios/todos", [TServiciosController::class, "index"]);
+Route::get("/servicios/todos", [TServiciosController::class, "fnVerTodos"]);
 
 // Filtro de servicios por categoría
-Route::post("/servicios/filtrar", [TServiciosController::class, "buscar"]);
+Route::post("/servicios/filtrar", [TServiciosController::class, "fnBuscar"]);
 
 // Publicar un servicio nuevo
-Route::get("/servicios/agregar", [TServiciosController::class, "create"]);
-Route::post("/servicios/creando", [TServiciosController::class, "store"]);
+Route::get("/servicios/agregar", [TServiciosController::class, "fnCrear"]);
+Route::post("/servicios/creando", [TServiciosController::class, "fnGuardar"]);
 
 // Editar un servicio
-Route::get("/servicios/editar/{id}", [TServiciosController::class, "edit"]);
-Route::post("/servicios/editando", [TServiciosController::class, "update"]);
+Route::get("/servicios/editar/{id}", [TServiciosController::class, "fnEditar"]);
+Route::post("/servicios/editando", [TServiciosController::class, "fnActualizar"]);
 
 // Borrar un servicio
-Route::post("/servicios/borrar/{id}", [TServiciosController::class, "destroy"]);
+Route::post("/servicios/borrar/{id}", [TServiciosController::class, "fnBorrar"]);
 
 // Listado de solicitudes
-Route::get("/contrataciones/todas", [TContratacionesController::class, "index"]);
+Route::get("/contrataciones/todas", [TContratacionesController::class, "fnVerTodas"]);
 
 // Solicitar un servicio
-Route::get("/contrataciones/agregar/{id}", [TContratacionesController::class, "create"]);
-Route::post("/contrataciones/creando", [TContratacionesController::class, "store"]);
+Route::get("/contrataciones/agregar/{id}", [TContratacionesController::class, "fnCrear"]);
+Route::post("/contrataciones/creando", [TContratacionesController::class, "fnGuardar"]);

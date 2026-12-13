@@ -11,10 +11,10 @@ use Illuminate\Http\Request;
 class TServiciosController extends Controller
 {
     // Muestra todos los servicios
-    public function index()
+    public function fnVerTodos()
     {
         $servicios = TServicios::all();
-        $this->agregarNombres($servicios);
+        $this->fnAgregarNombres($servicios);
 
         return view("vistaServicios", [
             "lista" => $servicios,
@@ -24,7 +24,7 @@ class TServiciosController extends Controller
     }
 
     // Muestra solo los servicios de la categoría elegida
-    public function buscar(Request $request)
+    public function fnBuscar(Request $request)
     {
         $form = (object)$request->all();
 
@@ -35,7 +35,7 @@ class TServiciosController extends Controller
             $servicios = $servicios->where("_idCategoria", $form->nmCategoria);
         }
 
-        $this->agregarNombres($servicios);
+        $this->fnAgregarNombres($servicios);
 
         return view("vistaServicios", [
             "lista" => $servicios,
@@ -45,7 +45,7 @@ class TServiciosController extends Controller
     }
 
     // A cada servicio le agrega el nombre de su categoría y de su prestador
-    private function agregarNombres($servicios)
+    private function fnAgregarNombres($servicios)
     {
         foreach ($servicios as $servicio) {
             $servicio->categoria = TCategorias::find($servicio->_idCategoria)->_nombre;
@@ -54,7 +54,7 @@ class TServiciosController extends Controller
     }
 
     // Muestra el formulario para publicar un servicio
-    public function create()
+    public function fnCrear()
     {
         // Solo los usuarios con rol prestador pueden publicar
         $prestadores = TUsuarios::all()->where("_rol", "prestador");
@@ -66,7 +66,7 @@ class TServiciosController extends Controller
     }
 
     // Guarda el servicio nuevo y vuelve al listado
-    public function store(Request $request)
+    public function fnGuardar(Request $request)
     {
         $request->validate([
             "nmIdPrestador" => "required",
@@ -89,7 +89,7 @@ class TServiciosController extends Controller
     }
 
     // Muestra el formulario para editar un servicio
-    public function edit(string $id)
+    public function fnEditar(string $id)
     {
         return view("vistaEditarServicio", [
             "servicio" => TServicios::find($id),
@@ -98,7 +98,7 @@ class TServiciosController extends Controller
     }
 
     // Guarda los cambios del servicio y vuelve al listado
-    public function update(Request $request)
+    public function fnActualizar(Request $request)
     {
         $request->validate([
             "nmId" => "required",
@@ -121,7 +121,7 @@ class TServiciosController extends Controller
     }
 
     // Borra el servicio y vuelve al listado
-    public function destroy(string $id)
+    public function fnBorrar(string $id)
     {
         // Primero borro las solicitudes de ese servicio, si tiene
         $solicitudes = TContrataciones::all()->where("_idServicio", $id);
@@ -132,10 +132,5 @@ class TServiciosController extends Controller
         TServicios::find($id)->delete();
 
         return redirect("/servicios/todos");
-    }
-
-    // Este método se completa más adelante
-    public function show(string $id)
-    {
     }
 }
