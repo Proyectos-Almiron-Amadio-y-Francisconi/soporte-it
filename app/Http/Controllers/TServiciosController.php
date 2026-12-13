@@ -87,16 +87,40 @@ class TServiciosController extends Controller
         return redirect("/servicios/todos");
     }
 
-    // Los demás métodos se completan más adelante
-    public function show(string $id)
-    {
-    }
-
+    // Muestra el formulario para editar un servicio
     public function edit(string $id)
     {
+        return view("vistaEditarServicio", [
+            "servicio" => TServicios::find($id),
+            "categorias" => TCategorias::all()
+        ]);
     }
 
-    public function update(Request $request, string $id)
+    // Guarda los cambios del servicio y vuelve al listado
+    public function update(Request $request)
+    {
+        $request->validate([
+            "nmId" => "required",
+            "nmIdCategoria" => "required",
+            "nmTitulo" => "required",
+            "nmPrecio" => "required|numeric"
+        ]);
+
+        $form = (object)$request->all();
+
+        // Busco el servicio, le cambio los datos y lo guardo
+        $servicio = TServicios::find($form->nmId);
+        $servicio->_idCategoria = $form->nmIdCategoria;
+        $servicio->_titulo = $form->nmTitulo;
+        $servicio->_descripcion = $form->nmDescripcion;
+        $servicio->_precio = $form->nmPrecio;
+        $servicio->save();
+
+        return redirect("/servicios/todos");
+    }
+
+    // Los demás métodos se completan más adelante
+    public function show(string $id)
     {
     }
 
