@@ -34,6 +34,9 @@ Route::get("/contrataciones/todas", [TContratacionesController::class, "fnVerTod
 Route::get("/contrataciones/agregar/{id}", [TContratacionesController::class, "fnCrear"]);
 Route::post("/contrataciones/creando", [TContratacionesController::class, "fnGuardar"]);
 
-// Crear un usuario nuevo
-Route::get("/usuarios/agregar", [TUsuariosController::class, "fnCrear"]);
-Route::post("/usuarios/creando", [TUsuariosController::class, "fnGuardar"]);
+// Registrarse, iniciar sesión y cerrar sesión
+Route::get("/usuarios/registro", [TUsuariosController::class, "fnRegistro"]);
+Route::post("/usuarios/registrando", [TUsuariosController::class, "fnGuardar"]);
+Route::get("/usuarios/login", [TUsuariosController::class, "fnLogin"]);
+Route::post("/usuarios/iniciando", [TUsuariosController::class, "fnIniciar"]);
+Route::get("/usuarios/salir", [TUsuariosController::class, "fnSalir"]);
